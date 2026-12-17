@@ -1,0 +1,7 @@
+# Private notes and exported scripts
+CLAUDE.local.md
+*.docx
+*.pptx
+*.html
+!index.html
+.DS_Store

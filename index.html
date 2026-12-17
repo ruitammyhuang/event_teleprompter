@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Event host teleprompter</title>
+<meta name="claude:search" content="A teleprompter for event hosts with several performances. Import a script from Canva (PPTX), Word or Google Docs (DOCX), or paste it, with line breaks and colours kept. A program list splits it into segments (节目) to start from, skip, reorder or jump between while live. Steel grey workspace, white script page, black live screen. Also called an autocue, cue prompter or 提词器.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#eef1f3,#22272b);--ink:light-dark(#111417,#f2f4f5);--soft:light-dark(#46505a,#aab4bc);--line:light-dark(#9aa5ae,#465059);--red:#d01f15}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button,select,input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 14px}
+button{cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid #2b7de0;outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;max-width:1640px;margin:auto}
+h1{font-size:22px;line-height:1.1;margin:0 auto 0 0}
+h2{font-size:17px;margin:0}
+.go{background:var(--red);color:#fff;border-color:var(--red);font-weight:650;padding:0 24px}
+.go:hover{background:#a9170f}
+main{display:grid;grid-template-columns:280px minmax(0,1fr) 320px;grid-template-areas:"prog ed side";gap:20px;padding:0 20px 24px;max-width:1640px;margin:auto;align-items:start}
+#plan{grid-area:prog}main>section{grid-area:ed}main>aside{grid-area:side;display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-height:44px;padding-top:10px}
+.top span{color:var(--soft);font-size:14px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;align-content:start}
+#items{max-height:calc(100vh - 150px);overflow:auto;padding:3px}
+li{background:var(--panel);border-radius:6px}
+li>button[data-go]{width:100%;height:auto;text-align:left;padding:9px 12px;background:none;border-color:transparent;line-height:1.3}
+li>button[data-go]:hover{border-color:var(--line)}
+li small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+li.on{background:var(--ink);color:var(--bg)}li.on small{color:inherit;opacity:.8}
+li.cut span{text-decoration:line-through;opacity:.7}
+li>div{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 8px}
+li>div button{flex:1 1 auto;padding:0 8px;font-size:14px;color:var(--ink)}
+.files,.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.files select{flex:0 1 200px}.files input{flex:1 1 180px;font-weight:600}
+.tools button{min-width:44px;padding:0 10px}
+.tools i.sw{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:middle;border:1px solid #0006}
+.tools i.hl{border-radius:3px}
+.tools span{width:1px;background:var(--line);margin:6px 2px}
+#ed{background:#fff;color:#111417;color-scheme:light;min-height:60vh;max-height:calc(100vh - 250px);overflow:auto;padding:clamp(18px,3vw,44px);border-radius:4px;font-size:18px;line-height:1.5;outline-offset:0}
+#ed>.seg:not(:first-child){border-top:2px solid #9aa5ae;padding-top:.7em;margin-top:1em!important}
+#ed>.seg[data-cut]{text-decoration:line-through;opacity:.55}
+.roll>:first-child{margin-top:0!important}
+.txt{white-space:pre-wrap;overflow-wrap:break-word;tab-size:4}
+.txt table{width:100%;border-collapse:collapse;margin:.4em 0}
+.txt td{border:1px solid #8888;padding:.3em .45em;vertical-align:top}
+.note{color:var(--soft);font-size:14px;margin:8px 0 0}
+#pv{aspect-ratio:16/9;overflow:hidden;position:relative;border-radius:6px;background:#000}
+#pv>div{width:1280px;height:720px;transform-origin:0 0;position:absolute;overflow:hidden}
+.set{background:var(--panel);border-radius:6px;padding:6px 16px 14px}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;padding-top:10px}
+.row output{font-variant-numeric:tabular-nums;font-weight:600}
+.row input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--red)}
+.row select{flex:0 1 180px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}
+.chk input{width:20px;height:20px;flex:none;accent-color:var(--red)}
+kbd{font:600 13px/1 inherit;font-family:inherit;border:1px solid var(--line);border-radius:4px;padding:3px 7px;white-space:nowrap}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:10px 0 0;font-size:14px}
+dd{margin:0}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+dialog{border:0;border-radius:8px;background:var(--panel);color:var(--ink);padding:22px;width:min(600px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:22px}
+dialog dl{font-size:16px;grid-template-columns:110px 1fr;margin:14px 0}
+dialog dt{font-weight:650}
+dialog input[type=file]{width:100%;border:2px dashed var(--line);border-radius:6px;padding:18px 14px;margin:6px 0}
+dialog input::file-selector-button{font:inherit;min-height:44px;padding:0 16px;margin-right:12px;border:0;border-radius:6px;background:var(--red);color:#fff;cursor:pointer}
+#i-msg:not(:empty){font-weight:600;margin:10px 0}
+/* prompter surface, shared by the preview and the live screen */
+.scr{background:var(--pb);color:var(--pf);font-family:var(--pfont);font-size:var(--ps);line-height:var(--pl)}
+.scr .roll{position:absolute;top:0;left:var(--pm);right:var(--pm);will-change:transform}
+.scr .mark{position:absolute;left:0;top:35%;width:0;height:0;border:solid transparent;border-width:16px 0 16px 24px;border-left-color:#e8251a;z-index:1}
+#live{position:fixed;inset:0;z-index:9;background:var(--pb);overflow:hidden;outline:0;touch-action:none}
+#live .scr{position:absolute;inset:0;overflow:hidden}
+#live.dark{background:#000}#live.dark .scr{visibility:hidden}
+#count{position:absolute;inset:0;display:grid;place-items:center;font-size:30vmin;font-weight:700;color:#fff;background:#000b;z-index:2}
+#num{position:absolute;top:24px;left:50%;transform:translateX(-50%);z-index:5;background:#f2f4f5;color:#111417;padding:12px 20px;border-radius:6px;font-size:20px;font-weight:600;max-width:90vw}
+#bar{position:absolute;bottom:0;left:0;right:0;z-index:3;padding:10px 12px 12px;background:#16191cf5;color:#f2f4f5;transition:opacity .2s}
+#bar p{margin:0 auto 8px;max-width:1200px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;line-height:1.35}
+#now{font-weight:650}#nxt{color:#c3cbd1}
+#bar>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#live button{background:#2c3338;border-color:#59646d;color:#f2f4f5}
+#live button[aria-pressed=true]{background:#f2f4f5;color:#16191c}
+#live .go{background:var(--red);min-width:124px}
+#bar div div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#bar output{min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}
+#live.idle{cursor:none}#live.idle #bar{opacity:0;pointer-events:none}
+#live.idle #bar:focus-within:has(:focus-visible){opacity:1;pointer-events:auto}
+#prog{position:absolute;inset:0 auto 0 0;width:min(440px,100vw);z-index:4;background:#16191c;color:#f2f4f5;overflow:auto;padding:12px 14px 20px;touch-action:pan-y;--panel:#22272b;--soft:#aab4bc;--line:#59646d}
+#prog li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding-right:8px}
+#prog li>button[data-go]{background:none;border-color:transparent}
+#prog li.on{background:#f2f4f5}#prog li.on>button[data-go]{color:#16191c}
+#prog .top{align-items:center;padding:0 0 10px}
+#toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:#111417;color:#fff;padding:8px 18px;border-radius:6px;display:flex;align-items:center;gap:14px;z-index:10;min-height:60px;max-width:calc(100vw - 32px)}
+#live:not([hidden])~#toast{bottom:auto;top:20px}
+#toast button{background:#333a40;border-color:#59646d;color:#fff}
+@media(max-width:1240px){main{grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"prog side" "ed side";gap:14px 20px}#items{max-height:290px}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"prog" "ed" "side"}#ed{max-height:60vh;min-height:40vh}}
+@media(max-width:480px){header,main{padding-left:16px;padding-right:16px}#bar button{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){#bar{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Event host teleprompter</h1>
+  <claude-share></claude-share>
+  <button id="import">Import script</button>
+  <button id="export" hidden>Export script</button>
+  <button class="go" id="start">Start prompter</button>
+</header>
+<main>
+  <nav id="plan" aria-label="Program list">
+    <div class="top"><h2>Program list 节目单</h2><span id="p-n"></span></div>
+    <ol id="items"></ol>
+  </nav>
+  <section aria-label="Script">
+    <div class="files">
+      <select id="pick" aria-label="Saved scripts"></select>
+      <input type="text" id="name" aria-label="Script name" maxlength="80">
+      <button id="new">New script</button>
+      <button id="del">Delete</button>
+    </div>
+    <div class="tools" id="tools" role="toolbar" aria-label="Formatting">
+      <button data-a="seg">Start or join segment</button><span></span>
+      <button data-a="undo">Undo</button><button data-a="redo">Redo</button><span></span>
+      <button data-c="bold" aria-label="Bold"><b>B</b></button>
+      <button data-c="italic" aria-label="Italic"><i>I</i></button>
+      <button data-c="underline" aria-label="Underline"><u>U</u></button><span></span>
+      <button data-c="foreColor" data-v="#c8102e" aria-label="Red text"><i class="sw" style="background:#c8102e"></i></button>
+      <button data-c="foreColor" data-v="#0b5cad" aria-label="Blue text"><i class="sw" style="background:#0b5cad"></i></button>
+      <button data-c="hiliteColor" data-v="#ffe600" aria-label="Yellow highlight"><i class="sw hl" style="background:#ffe600"></i></button>
+      <button data-c="hiliteColor" data-v="#7fe3ff" aria-label="Cyan highlight"><i class="sw hl" style="background:#7fe3ff"></i></button><span></span>
+      <button data-c="justifyLeft">Left</button><button data-c="justifyCenter">Center</button>
+      <button data-c="removeFormat">Clear format</button>
+    </div>
+    <div id="ed" class="txt" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Script text" spellcheck="false"></div>
+    <p class="note"><span id="stat"></span> <span id="saved"></span></p>
+    <p class="note">Paste with <kbd>Ctrl</kbd> <kbd>V</kbd> to keep formatting. To split the script, click a heading line and press “Start or join segment”. Press it again to join that segment to the one above.</p>
+  </section>
+  <aside aria-label="Prompter settings">
+    <div id="pv" aria-hidden="true"><div class="scr"><div class="mark"></div><div class="roll txt"></div></div></div>
+    <div class="set" id="set">
+      <div class="row"><label for="size">Text size</label><output id="o-size"></output><input type="range" id="size" min="24" max="160" step="2"></div>
+      <div class="row"><label for="speed">Scroll speed</label><output id="o-speed"></output><input type="range" id="speed" min="0.5" max="20" step="0.5"></div>
+      <div class="row"><label for="margin">Side margin</label><output id="o-margin"></output><input type="range" id="margin" min="3" max="35" step="1"></div>
+      <div class="row"><label for="lh">Line spacing</label><output id="o-lh"></output><input type="range" id="lh" min="1.1" max="2.2" step="0.1"></div>
+      <div class="row"><label for="theme">Colors</label><select id="theme"><option value="wb">White on black</option><option value="yb">Yellow on black</option><option value="bw">Black on white</option></select></div>
+      <div class="row"><label for="font">Font</label><select id="font"><option value="sans">Sans serif</option><option value="serif">Serif</option></select></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="auto">Run into the next segment without stopping</label>
+        <label class="chk"><input type="checkbox" id="mx">Mirror</label>
+        <label class="chk"><input type="checkbox" id="my">Flip upside down</label>
+        <label class="chk"><input type="checkbox" id="guide">Reading marker</label>
+        <label class="chk"><input type="checkbox" id="cd">3-second countdown</label>
+      </div>
+    </div>
+    <details class="set"><summary>Using a TV for the hosts</summary>
+      <p class="note">1. Connect the TV by HDMI and set it to mirror the laptop. On a Mac: System Settings, Displays, choose the TV, then set “Use as” to mirror. On Windows: press Windows + P and choose Duplicate.</p>
+      <p class="note">2. Press “Start prompter”. The laptop and the TV show the same full screen.</p>
+      <p class="note">The controls hide while the script scrolls and during a black screen. Move the mouse to bring them back. The hosts see them too.</p>
+      <p class="note">The TV shows everything on the laptop, including other programs and notifications. Turn on Do Not Disturb before the show.</p>
+    </details>
+    <details class="set"><summary>Keyboard and clicker controls</summary>
+      <dl>
+        <dt><kbd>Space</kbd></dt><dd>Play or pause. At the end of a segment, bring up the next one.</dd>
+        <dt><kbd>N</kbd> <kbd>P</kbd></dt><dd>Next or previous segment. Page Down and Page Up on a slide clicker do the same.</dd>
+        <dt><kbd>L</kbd></dt><dd>Open the program list</dd>
+        <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>Enter</kbd></dt><dd>Go straight to 节目 12</dd>
+        <dt><kbd>B</kbd></dt><dd>Black screen during a performance</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous or next paragraph</dd>
+        <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Faster or slower</dd>
+        <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Text size</dd>
+        <dt><kbd>R</kbd></dt><dd>Back to the top of this segment</dd>
+        <dt><kbd>M</kbd> <kbd>F</kbd></dt><dd>Mirror, full screen</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Return to the script</dd>
+      </dl>
+      <p class="note">Scroll the mouse wheel or drag the text to move by hand.</p>
+    </details>
+  </aside>
+</main>
+
+<dialog id="imp" aria-labelledby="i-h">
+  <h2 id="i-h">Import a script</h2>
+  <dl>
+    <dt>Canva</dt><dd>Share, Download, then choose PPTX. Each page becomes one segment.</dd>
+    <dt>Google Docs</dt><dd>File, Download, then Microsoft Word (.docx).</dd>
+    <dt>Word</dt><dd>Use the .docx file as it is.</dd>
+    <dt>Exported</dt><dd>A file saved with “Export script”. Formatting, segments, skipped segments, name and prompter settings all come back.</dd>
+  </dl>
+  <label for="i-file">Choose the file, or drop it here</label>
+  <input type="file" id="i-file" accept=".docx,.pptx,.txt,.md,.html,.htm">
+  <label class="chk"><input type="checkbox" id="i-rep"><span>Replace the open script, “<span id="i-cur"></span>”, and keep its skipped segments</span></label>
+  <p id="i-msg" role="status"></p>
+  <p class="note">The file is read on this computer and is not uploaded. In Word and Google Docs, segments start at Heading 1 or 2, at lines such as “节目 3” or “中场休息”, or at page breaks.</p>
+  <p style="text-align:right;margin:14px 0 0"><button id="i-close">Cancel</button></p>
+</dialog>
+
+<div id="live" tabindex="-1" role="dialog" aria-label="Prompter" hidden>
+  <div class="scr"><div class="mark"></div><div class="roll txt"></div></div>
+  <div id="count" hidden></div>
+  <div id="num" role="status" hidden></div>
+  <div id="prog" role="group" aria-label="Program list" hidden>
+    <div class="top"><h2>Program list 节目单</h2><button>Close</button></div>
+    <ol id="p-items"></ol>
+  </div>
+  <div id="bar">
+    <p><span id="now"></span><span id="nxt"></span></p>
+    <div>
+      <button id="b-list" aria-expanded="false">Program list</button>
+      <button id="b-prev">Previous</button>
+      <button class="go" id="play">Play</button>
+      <button id="b-next">Next</button>
+      <button id="top">Restart</button>
+      <button id="b-dark">Black screen</button>
+      <div><button id="sl" aria-label="Slower">−</button>Speed <output id="b-speed"></output><button id="fa" aria-label="Faster">+</button></div>
+      <div><button id="sm" aria-label="Smaller text">−</button>Size <output id="b-size"></output><button id="lg" aria-label="Larger text">+</button></div>
+      <button id="bm">Mirror</button>
+      <button id="fs">Full screen</button>
+      <div><output id="time"></output></div>
+      <button id="exit">Exit</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id), ed=$('ed'), live=$('live'), LOCAL=!/claude/.test(location.hostname);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+
+/* ---------- paste conversion: any HTML -> one <div> per line, formatting kept ---------- */
+const rgb=s=>{const m=(s||'').match(/[\d.]+/g);return m&&s.startsWith('rgb')&&(m[3]===undefined||+m[3]>.1)?m.slice(0,3).map(Number):null};
+const hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+// Greys, black and white follow the prompter's own colors. Real colors are kept.
+const vivid=s=>{const c=rgb(s);return c&&Math.max(...c)-Math.min(...c)>=40?hex(c):''};
+const roman=n=>{let r='';for(const [v,s] of [[1000,'m'],[900,'cm'],[500,'d'],[400,'cd'],[100,'c'],[90,'xc'],[50,'l'],[40,'xl'],[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']])while(n>=v){r+=s;n-=v}return r};
+const alpha=n=>{let s='';while(n>0){n--;s=String.fromCharCode(97+n%26)+s;n=Math.floor(n/26)}return s};
+function marker(li,type){
+  if(type==='none')return '';
+  let n=li.hasAttribute('value')?li.value:null;
+  if(n===null){const p=li.parentElement;n=p&&p.tagName==='OL'?p.start:1;for(let s=li.previousElementSibling;s;s=s.previousElementSibling)if(s.tagName==='LI')n++}
+  if(/alpha|latin/.test(type)){const a=alpha(n);return (type.startsWith('upper')?a.toUpperCase():a)+'. '}
+  if(/roman/.test(type)){const a=roman(n);return (type.startsWith('upper')?a.toUpperCase():a)+'. '}
+  return /decimal/.test(type)?n+'. ':type==='circle'?'◦ ':type==='square'?'▪ ':'• ';
+}
+// Nothing pasted may load from the network. CSS escapes are undone first so they cannot hide a function name.
+const noLoad=t=>t.replace(/\\0{0,4}([46][1-9a-f]|[57][0-9a])\s?/gi,(_,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\([g-z])/gi,'$1')
+  .replace(/@import[^;]*;?/gi,'').replace(/url\s*\([^)]*\)/gi,'none').replace(/(?:url|src|image-set|image|cross-fade)\s*\(/gi,'x(');
+function readHTML(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  doc.querySelectorAll('script,img,picture,video,audio,iframe,object,embed,link,meta,svg,input,button,select,textarea,br.Apple-interchange-newline').forEach(e=>e.remove());
+  doc.querySelectorAll('*').forEach(e=>{for(const a of [...e.attributes])if(/^on/i.test(a.name)||/^(src|srcset|background|poster)$/i.test(a.name))e.removeAttribute(a.name);else if(a.name==='style')a.value=noLoad(a.value)});
+  const css=[...doc.querySelectorAll('style')].map(s=>{const t=s.textContent;s.remove();return t}).map(noLoad).join('\n');
+  // Lay the paste out in an isolated, invisible tree so Word's class styles resolve.
+  const host=document.createElement('div');
+  host.style.cssText='all:initial;position:fixed;left:-9999px;top:0;width:800px;visibility:hidden;font-size:16px';
+  const root=host.attachShadow({mode:'open'}), st=document.createElement('style'), box=document.createElement('div');
+  st.textContent=css; box.append(...document.importNode(doc.body,true).childNodes); root.append(st,box); document.body.append(host);
+  const sizes={}; let out;
+  const walkRoot=el=>{
+    const lines=[]; let cur=null, gap=0, prefix='', soft=false, start='';
+    const open=c=>cur||=({runs:[],align:c.align,left:c.left,ti:soft?0:c.ti,gap,sp:false});
+    const flush=force=>{
+      if(!cur&&!force)return;
+      const l=cur; cur=null;
+      while(l.runs.length){const r=l.runs.at(-1);if(r.keep)break;r.t=r.t.replace(/ +$/,'');if(r.t)break;l.runs.pop()}
+      if(!l.runs.length&&!force&&!l.hard)return;
+      if(start&&l.runs.some(r=>r.t.trim())){l.start=start;start=''}
+      lines.push(l); gap=0;
+    };
+    const add=(t,c,keep)=>{
+      const l=open(c);
+      if(prefix){l.runs.push({t:prefix,c,keep:true});l.ti=-1.3*c.size;prefix=''}
+      l.runs.push({t,c,keep}); if(/\S/.test(t))sizes[c.size]=(sizes[c.size]||0)+t.length;
+    };
+    const go=(n,c)=>{
+      if(n.nodeType===3){
+        let t=n.data;
+        if(c.pre){t.split(/\r\n?|\n/).forEach((p,i)=>{if(i){open(c);flush(true);soft=true}if(p)add(p.replace(/\u00a0/g,' '),c,true)});return}
+        t=t.replace(/[ \t\r\n\f]+/g,' ');
+        if(!cur||cur.sp||!cur.runs.length)t=t.replace(/^ /,'');
+        if(!t)return;
+        const sp=t.endsWith(' '), hard=/\u00a0/.test(t);
+        add(t.replace(/\u00a0/g,' '),c,hard&&!sp||/^\u00a0+ ?$/.test(t)); cur.sp=sp; return;
+      }
+      if(n.nodeType!==1)return;
+      if(n.tagName==='BR'){open(c);flush(true);soft=true;return}
+      const s=getComputedStyle(n); if(s.display==='none')return;
+      const raw=n.getAttribute('style')||'';
+      if(/mso-list:\s*ignore/i.test(raw)){const m=n.textContent.replace(/[\s\u00a0]+/g,'');if(m)add((/^[·§o\uf0b7\uf0a7ØvüØ-]$/.test(m)?'•':m)+' ',c,true);if(cur)cur.sp=true;return}
+      const block=!/^(inline|contents)/.test(s.display), px=v=>parseFloat(v)||0, dec=s.textDecorationLine;
+      const d={size:Math.round(px(s.fontSize)*10)/10||16,b:+s.fontWeight>=600,i:/italic|oblique/.test(s.fontStyle),u:c.u||dec.includes('underline'),s:c.s||dec.includes('line-through'),
+        col:vivid(s.color),bg:rgb(s.backgroundColor)?vivid(s.backgroundColor):c.bg,pre:/^(pre|break-spaces)/.test(s.whiteSpace),
+        align:/center/.test(s.textAlign)?'center':/right|end/.test(s.textAlign)?'right':'',left:c.left,ti:c.ti};
+      if(!block){n.childNodes.forEach(k=>go(k,d));return}
+      flush(); soft=false;
+      if(n.dataset.seg!==undefined||n.classList.contains('seg'))start=n.dataset.seg==='cut'?'cut':'seg';else if(n.dataset.pg!==undefined)start='pg';
+      d.ti=px(s.textIndent); d.left=c.left+px(s.marginLeft)+px(s.paddingLeft);
+      gap=Math.max(gap,px(s.marginTop));
+      if(n.tagName==='TABLE'&&n.rows.length&&[...n.rows].some(r=>r.cells.length>1)){
+        const w=n.getBoundingClientRect().width;
+        lines.push({start,table:[...n.rows].map(r=>[...r.cells].map(x=>({lines:walkRoot(x),cs:x.colSpan,rs:x.rowSpan,w:w&&x.colSpan===1?Math.round(x.getBoundingClientRect().width/w*100):0})))});
+        gap=0; start='';
+      }else{
+        if(n.tagName==='LI')prefix=marker(n,s.listStyleType);
+        n.childNodes.forEach(k=>go(k,d)); flush();
+        if(n.tagName==='LI')prefix='';
+      }
+      soft=false; gap=Math.max(gap,px(s.marginBottom));
+    };
+    const s=getComputedStyle(el), base={size:parseFloat(s.fontSize)||16,b:+s.fontWeight>=600,i:/italic/.test(s.fontStyle),u:false,s:false,col:vivid(s.color),bg:'',pre:/^pre/.test(s.whiteSpace),align:el.tagName!=='DIV'&&/center/.test(s.textAlign)?'center':'',left:0,ti:0};
+    el.childNodes.forEach(k=>go(k,base)); flush();
+    return lines;
+  };
+  try{out=walkRoot(box)}finally{host.remove()}
+  const base=+(Object.entries(sizes).sort((a,b)=>b[1]-a[1])[0]||[16])[0];
+  return build(out,base);
+}
+const r2=n=>Math.round(n*100)/100, clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function build(lines,base){
+  const f=document.createDocumentFragment(), mark=(e,l)=>{if(l.start){e.className=l.start==='pg'?'pg':'seg';if(l.start==='cut')e.dataset.cut=''}};
+  lines.forEach((l,n)=>{
+    if(l.table){
+      const t=document.createElement('table'), b=t.createTBody(); mark(t,l);
+      l.table.forEach(r=>{const tr=b.insertRow();r.forEach(x=>{const td=tr.insertCell();if(x.cs>1)td.colSpan=x.cs;if(x.rs>1)td.rowSpan=x.rs;if(x.w)td.style.width=x.w+'%';td.append(build(x.lines.map(k=>({...k,start:''})),base));if(!td.firstChild)td.append(blank())})});
+      f.append(t);return;
+    }
+    const d=document.createElement('div');
+    mark(d,l);
+    if(l.align)d.style.textAlign=l.align;
+    const left=clamp(l.left/base,0,8), ti=clamp(l.ti/base,-left,6), g=clamp(l.gap/base,0,2);
+    if(left>.1)d.style.paddingLeft=r2(left)+'em';
+    if(Math.abs(ti)>.1)d.style.textIndent=r2(ti)+'em';
+    if(n&&g>.15)d.style.marginTop=r2(g)+'em';
+    for(const {t,c} of l.runs){
+      let e=document.createTextNode(t);
+      const wrap=x=>{const w=document.createElement(x);w.append(e);e=w};
+      if(c.s)wrap('s'); if(c.u)wrap('u'); if(c.i)wrap('i'); if(c.b)wrap('b');
+      const k=c.size/base;
+      if(c.col||c.bg||Math.abs(k-1)>.12){wrap('span');if(c.col)e.style.color=c.col;if(c.bg)e.style.backgroundColor=c.bg;if(Math.abs(k-1)>.12)e.style.fontSize=r2(clamp(k,.6,2))+'em'}
+      d.append(e);
+    }
+    if(!d.textContent.trim())d.replaceChildren(document.createElement('br'));
+    f.append(d);
+  });
+  return f;
+}
+const blank=()=>{const d=document.createElement('div');d.append(document.createElement('br'));return d};
+function readText(t){
+  const f=document.createDocumentFragment(), a=t.split(/\r\n?|\n/);
+  if(a.length>1&&!a.at(-1))a.pop();
+  for(const l of a){const d=blank();if(l)d.textContent=l;f.append(d)}
+  return f;
+}
+
+/* ---------- file import: Word and Google Docs (.docx), Canva and PowerPoint (.pptx), text ---------- */
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const xml=t=>new DOMParser().parseFromString(t,'application/xml');
+const kid=(e,n)=>e?[...e.children].find(c=>c.localName===n)||null:null, kidsOf=(e,n)=>e?[...e.children].filter(c=>c.localName===n):[];
+const deep=(e,n)=>e?[...e.getElementsByTagNameNS('*',n)]:[];
+function unzip(b){
+  const v=new DataView(b.buffer,b.byteOffset,b.length), f=new Map(), dec=new TextDecoder();
+  let e=b.length-22; while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('This file looks damaged. Download it again and retry.');
+  let p=v.getUint32(e+16,true);
+  for(let i=v.getUint16(e+10,true);i>0;i--){
+    const nl=v.getUint16(p+28,true);
+    f.set(dec.decode(b.subarray(p+46,p+46+nl)),{m:v.getUint16(p+10,true),c:v.getUint32(p+20,true),o:v.getUint32(p+42,true)});
+    p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+  }
+  return {names:[...f.keys()],has:n=>f.has(n),async text(n){
+    const {m,c,o}=f.get(n), s=o+30+v.getUint16(o+26,true)+v.getUint16(o+28,true), d=b.subarray(s,s+c);
+    return dec.decode(m?await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer():d);
+  }};
+}
+const zh=n=>{const d='零一二三四五六七八九';return n<10?d[n]:n<20?'十'+(n%10?d[n%10]:''):n<100?d[n/10|0]+'十'+(n%10?d[n%10]:''):String(n)};
+const numFmt=(n,f)=>/lowerLetter/.test(f)?alpha(n):/upperLetter/.test(f)?alpha(n).toUpperCase():/lowerRoman/.test(f)?roman(n):/upperRoman/.test(f)?roman(n).toUpperCase():/chinese|ideograph|japanese|taiwanese/i.test(f)?zh(n):String(n);
+const clean=o=>{for(const k in o)if(o[k]===undefined||Number.isNaN(o[k]))delete o[k];return o};
+const runCSS=r=>(r.sz?`font-size:${r.sz}pt;`:'')+(r.col?`color:${r.col};`:'')+(r.bg?`background-color:${r.bg};`:'')+`font-weight:${r.b?700:400};font-style:${r.i?'italic':'normal'};`+(r.u||r.s?`text-decoration:${r.u?'underline ':''}${r.s?'line-through':''};`:'');
+
+async function docxHTML(z){
+  const get=async n=>z.has(n)?xml(await z.text(n)).documentElement:null;
+  const doc=await get(z.names.find(n=>/^word\/document\d*\.xml$/.test(n))), sty=await get('word/styles.xml'), nums=await get('word/numbering.xml');
+  const at=(e,n)=>e?e.getAttribute('w:'+n):null, val=e=>at(e,'val'), tw=(e,n)=>{const v=at(e,n);return v===null?undefined:v/20};
+  const flag=(p,n)=>{const x=kid(p,n);return x?!/^(0|false|off|none)$/.test(val(x)??'1'):undefined};
+  const HL={none:'',green:'lime',darkYellow:'olive'};
+  const rp=p=>{
+    if(!p)return {};
+    const c=val(kid(p,'color')), h=val(kid(p,'highlight')), f=at(kid(p,'shd'),'fill');
+    return clean({b:flag(p,'b'),i:flag(p,'i'),u:flag(p,'u'),s:flag(p,'strike')??flag(p,'dstrike'),hide:flag(p,'vanish'),sz:+val(kid(p,'sz'))/2||undefined,
+      col:c===null?undefined:/^[0-9a-f]{6}$/i.test(c)?'#'+c:'',bg:h!==null?(HL[h]??h.toLowerCase()):f===null?undefined:/^[0-9a-f]{6}$/i.test(f)?'#'+f:''});
+  };
+  const pp=p=>{
+    if(!p)return {};
+    const ind=kid(p,'ind'), sp=kid(p,'spacing'), n=kid(p,'numPr'), o=val(kid(p,'outlineLvl')), hang=tw(ind,'hanging'), fc=at(ind,'firstLineChars');
+    return clean({al:val(kid(p,'jc'))??undefined,left:tw(ind,'left')??tw(ind,'start'),first:hang!==undefined?-hang:fc>0?fc/100*11:tw(ind,'firstLine'),
+      before:tw(sp,'before'),after:tw(sp,'after'),ctx:flag(p,'contextualSpacing'),ol:o===null?undefined:+o,pb:flag(p,'pageBreakBefore'),
+      num:n?val(kid(n,'numId'))??undefined:undefined,lvl:n?+(val(kid(n,'ilvl'))??0):undefined});
+  };
+  const raw=new Map(kidsOf(sty,'style').map(s=>[at(s,'styleId'),s])), memo=new Map();
+  const dd=kid(sty,'docDefaults'), dR=rp(kid(kid(dd,'rPrDefault'),'rPr')), dP=pp(kid(kid(dd,'pPrDefault'),'pPr'));
+  const normal=[...raw].find(([,s])=>at(s,'type')==='paragraph'&&at(s,'default')==='1')?.[0];
+  const style=(id,n=0)=>{
+    if(!id||!raw.has(id)||n>20)return {p:{},r:{}};
+    if(memo.has(id))return memo.get(id);
+    const s=raw.get(id), b=style(val(kid(s,'basedOn')),n+1), name=val(kid(s,'name'))||'', h=name.match(/^heading (\d)/i);
+    const o={p:{...b.p,...(h?{ol:h[1]-1}:{}),...pp(kid(s,'pPr'))},r:{...b.r,...rp(kid(s,'rPr'))}}; memo.set(id,o); return o;
+  };
+  const abs=new Map(kidsOf(nums,'abstractNum').map(a=>[at(a,'abstractNumId'),kidsOf(a,'lvl').map(l=>({fmt:val(kid(l,'numFmt'))||'decimal',txt:val(kid(l,'lvlText'))??'',start:+(val(kid(l,'start'))??1),p:pp(kid(l,'pPr'))}))]));
+  const numMap=new Map(kidsOf(nums,'num').map(n=>[at(n,'numId'),{a:val(kid(n,'abstractNumId')),own:!!kid(n,'lvlOverride')}])), counts=new Map();
+  const listMark=(id,l)=>{
+    const n=numMap.get(id), L=n&&abs.get(n.a); if(!L?.[l])return null;
+    const k=n.own?'n'+id:'a'+n.a, c=counts.get(k)||[]; counts.set(k,c);
+    c[l]=(c[l]??L[l].start-1)+1; c.length=l+1;
+    const f=L[l].fmt;
+    return {t:f==='bullet'?'•':f==='none'?'':L[l].txt.replace(/%(\d)/g,(_,d)=>numFmt(c[d-1]??L[d-1]?.start??1,L[d-1]?.fmt||'decimal')),p:L[l].p};
+  };
+  let page=false;
+  const para=(p,prevId,nextId)=>{
+    const pr=kid(p,'pPr'), id=val(kid(pr,'pStyle'))||normal, st=style(id), own=pp(pr), boxes=[];
+    const ref={...st.p,...own}, m=ref.num&&ref.num!=='0'?listMark(ref.num,ref.lvl||0):null;
+    const P={...dP,...st.p,...(m?m.p:{}),...own}, base={...dR,...st.r};
+    if(P.pb)page=true;
+    const before=page; let html='';
+    const run=r=>{
+      const x=kid(r,'rPr'), c={...base,...style(val(kid(x,'rStyle'))).r,...rp(x)}; if(c.hide)return;
+      let t='';
+      for(const k of r.children){
+        const n=k.localName;
+        if(n==='t')t+=esc(k.textContent); else if(n==='tab')t+='\t'; else if(n==='noBreakHyphen')t+='-'; else if(n==='cr')t+='<br>'; else if(n==='sym')t+='•';
+        else if(n==='br'){if(at(k,'type')==='page')page=true;else if(at(k,'type')!=='column')t+='<br>'}
+        else if(/^(AlternateContent|drawing|pict|object)$/.test(n)){const s=n==='AlternateContent'?kid(k,'Choice')||k:k;const q=deep(s,'txbxContent')[0];if(q)boxes.push(q)}
+      }
+      if(t)html+=`<span style="${runCSS(c)}">${t}</span>`;
+    };
+    const walk=e=>{for(const k of e.children){if(k.localName==='r')run(k);else if(!/^(pPr|del|moveFrom)$/.test(k.localName))walk(k.localName==='sdt'?kid(k,'sdtContent')||k:k)}};
+    walk(p);
+    const text=html.replace(/<[^>]+>/g,'').trim();
+    if(m?.t&&text)html=`<span style="${runCSS({...base,u:false,s:false,bg:''})}">${esc(m.t)} </span>`+html;
+    const css=(/center/.test(P.al)?'text-align:center;':/right|end/.test(P.al)?'text-align:right;':'')+`margin:${P.ctx&&prevId===id?0:P.before||0}pt 0 ${P.ctx&&nextId===id?0:P.after||0}pt;padding-left:${P.left||0}pt;text-indent:${P.first||0}pt;`;
+    const mark=text?(P.ol<=1?' data-seg':before?' data-pg':''):'';
+    if(text&&before)page=false;
+    if(kid(pr,'sectPr')&&val(kid(kid(pr,'sectPr'),'type'))!=='continuous')page=true;
+    return `<div${mark} style="${css}">${html||'<br>'}</div>`+boxes.map(q=>blocks(q)).join('');
+  };
+  const table=t=>'<table>'+kidsOf(t,'tr').map(r=>'<tr>'+kidsOf(r,'tc').map(c=>{const q=kid(c,'tcPr'),s=val(kid(q,'gridSpan')),w=kid(q,'tcW');return `<td${s>1?` colspan="${+s}"`:''}${at(w,'type')==='dxa'?` style="width:${at(w,'w')/20}pt"`:''}>${blocks(c)}</td>`}).join('')+'</tr>').join('')+'</table>';
+  const blocks=e=>{
+    const list=[]; const flat=x=>{for(const k of x.children){if(/^(sdt|sdtContent|ins|customXml|moveTo)$/.test(k.localName))flat(k);else if(/^(p|tbl)$/.test(k.localName))list.push(k)}}; flat(e);
+    const sid=k=>k?.localName==='p'?val(kid(kid(k,'pPr'),'pStyle'))||normal:null;
+    return list.map((k,i)=>k.localName==='p'?para(k,sid(list[i-1]),sid(list[i+1])):table(k)).join('');
+  };
+  return `<div style="white-space:pre-wrap">${blocks(kid(doc,'body'))}</div>`;
+}
+
+// Each Canva page or PowerPoint slide becomes one segment, with its text boxes read from top to bottom.
+async function pptxHTML(z){
+  const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const rels=new Map(deep(xml(await z.text('ppt/_rels/presentation.xml.rels')),'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target').replace(/^\/?(ppt\/)?/,'ppt/')]));
+  const slides=deep(xml(await z.text('ppt/presentation.xml')),'sldId').map(s=>rels.get(s.getAttributeNS(R,'id'))).filter(n=>z.has(n));
+  const theme={}, tn=z.names.find(n=>/^ppt\/theme\/theme1\.xml$/.test(n));
+  if(tn)for(const c of deep(xml(await z.text(tn)),'clrScheme')[0]?.children||[])theme[c.localName]=c.firstElementChild?.getAttribute('lastClr')||c.firstElementChild?.getAttribute('val');
+  Object.assign(theme,{tx1:theme.dk1,tx2:theme.dk2,bg1:theme.lt1,bg2:theme.lt2});
+  const fill=e=>{const c=e?.firstElementChild, v=c&&(c.localName==='srgbClr'?c.getAttribute('val'):theme[c.getAttribute('val')]);return /^[0-9a-f]{6}$/i.test(v||'')?'#'+v:''};
+  const on=v=>v==='1'||v==='true';
+  let out='';
+  const tally=(root,sizes)=>{for(const r of deep(root,'r')){const s=kid(r,'rPr')?.getAttribute('sz');if(s)sizes[s]=(sizes[s]||0)+(kid(r,'t')?.textContent.length||0)}return sizes}, mode=s=>+(Object.entries(s).sort((a,b)=>b[1]-a[1])[0]||[1800])[0];
+  // Canva shrinks body text to fit a full page. Body text is sized per page, headings against the whole file, so every page matches.
+  const roots=[], deck={}; for(const name of slides){const r=xml(await z.text(name)).documentElement;roots.push(r);tally(r,deck)}
+  const all=mode(deck);
+  for(const root of roots){
+    const boxes=[];
+    const scan=(e,fy,fx)=>{for(const s of e.children){
+      const n=s.localName, xf=kid(kid(s,n==='grpSp'?'grpSpPr':'spPr'),'xfrm')||kid(s,'xfrm'), off=kid(xf,'off'), num=(q,a)=>+(q?.getAttribute(a)||0);
+      const y=fy(num(off,'y')), x=fx(num(off,'x'));
+      if(n==='grpSp'){const co=kid(xf,'chOff'),ce=kid(xf,'chExt'),ex=kid(xf,'ext'),ky=num(ce,'cy')?num(ex,'cy')/num(ce,'cy'):1,kx=num(ce,'cx')?num(ex,'cx')/num(ce,'cx'):1;scan(s,v=>fy(num(off,'y')+(v-num(co,'y'))*ky),v=>fx(num(off,'x')+(v-num(co,'x'))*kx))}
+      else if(n==='sp'&&kid(s,'txBody')&&deep(s,'t').some(t=>t.textContent.trim())){
+        const ph=deep(s,'ph')[0]?.getAttribute('type'); if(/^(dt|ftr|sldNum)$/.test(ph||''))continue;
+        boxes.push({y:/title/i.test(ph||'')?-1:y,x,ps:kidsOf(kid(s,'txBody'),'p')});
+      }else if(n==='graphicFrame'&&deep(s,'tbl')[0])boxes.push({y,x,tbl:deep(s,'tbl')[0]});
+    }};
+    scan(deep(root,'spTree')[0],v=>v,v=>v);
+    if(!boxes.length)continue;
+    boxes.sort((a,b)=>a.y-b.y||a.x-b.x);
+    const page=mode(tally(root,{}));
+    let first=true; const seg=` data-seg="${root.getAttribute('show')==='0'?'cut':''}"`;
+    const paras=(ps,cell)=>{let auto=0;return ps.map(p=>{
+      const pr=kid(p,'pPr'), g=n=>+(pr?.getAttribute(n)||0)/12700, sp=n=>+(kid(kid(pr,n),'spcPts')?.getAttribute('val')||0)/100, al=pr?.getAttribute('algn');
+      let h=''; const base=first?all:page, bu=kid(pr,'buChar'), an=kid(pr,'buAutoNum'); auto=an?auto+1:0;
+      for(const r of p.children){
+        if(r.localName==='br'){h+='<br>';continue} if(!/^(r|fld)$/.test(r.localName))continue;
+        const q=kid(r,'rPr'), u=q?.getAttribute('u'), k=q?.getAttribute('strike');
+        h+=`<span style="${runCSS({b:on(q?.getAttribute('b')),i:on(q?.getAttribute('i')),u:u&&u!=='none',s:k&&k!=='noStrike',col:fill(kid(q,'solidFill')),bg:fill(kid(q,'highlight')),sz:r2(12*(+q?.getAttribute('sz')||base)/base)})}">${esc(kid(r,'t')?.textContent||'')}</span>`;
+      }
+      const text=h.replace(/<[^>]+>/g,'').trim(), lead=first&&text&&!cell; if(text){first=false;if(bu||an)h=(an?auto+'. ':'• ')+h}
+      return `<div${lead?seg:''} style="font-size:12pt;${al==='ctr'?'text-align:center;':al==='r'?'text-align:right;':''}margin:${sp('spcBef')}pt 0 ${sp('spcAft')}pt;padding-left:${Math.max(0,g('marL'))}pt;text-indent:${g('indent')}pt">${h||'<br>'}</div>`;
+    }).join('')};
+    const table=t=>{const was=first, h=kidsOf(t,'tr').map(r=>'<tr>'+kidsOf(r,'tc').map(c=>`<td>${paras(kidsOf(kid(c,'txBody'),'p'),true)}</td>`).join('')+'</tr>').join('');return `<table${was&&!first?seg:''}>${h}</table>`};
+    out+=boxes.map(b=>b.tbl?table(b.tbl):paras(b.ps)).join('<div><br></div>')+'<div><br></div>';
+  }
+  if(!out)throw Error('No text was found. If the pages are pictures, copy the text from the original instead.');
+  return `<div style="white-space:pre-wrap">${out}</div>`;
+}
+
+// Find segment headings such as "节目 3 ｜ …", "开场白", "中场休息" or "Act 2" in text that has no markers yet.
+const N='[\\d０-９零一二三四五六七八九十百]+', HEAD=new RegExp(`^(?:[节節]\\s*目\\s*[第#]?\\s*${N}|(?:program|act|segment|performance|item|scene|part)\\s*#?\\s*\\d+\\b|第\\s*${N}\\s*[个個]?\\s*(?:[节節]目|幕|部分|[环環][节節]))`,'i');
+const HEAD2=/^(?:开\s*场|開\s*場|中\s*[场場]\s*休|[上下]\s*半\s*[场場]|[结結]\s*束\s*[语語]|尾\s*[声聲]|[谢謝]\s*幕|[闭閉]\s*幕|intermission\b|opening\b|closing\b)/i;
+function autoSeg(f){
+  const L=[...f.children].filter(e=>e.textContent.trim());
+  const hit=L.map(e=>{const t=e.textContent.trim();return e.tagName==='DIV'&&!e.matches('.seg')&&(HEAD.test(t)&&t.length<=90||HEAD2.test(t)&&t.length<=40&&!/[。！？!?，,；;]/.test(t))});
+  // Three or more headings in a row are a printed running order, not segment starts.
+  for(let i=0;i<L.length;i++){let j=i;while(hit[j])j++;if(j-i>=3){const b=L[j-1].previousElementSibling;hit.fill(false,i,b&&!b.textContent.trim()?j-1:j)}i=Math.max(i,j-1)}
+  hit.forEach((h,i)=>h&&L[i].classList.add('seg'));
+  if(!f.querySelector('.seg')&&f.querySelector('.pg')){f.querySelectorAll('.pg').forEach(e=>e.classList.add('seg'));L[0].classList.add('seg')}
+  f.querySelectorAll('.pg').forEach(e=>e.classList.remove('pg'));
+  f.querySelectorAll('[class=""]').forEach(e=>e.removeAttribute('class'));
+  return f;
+}
+async function readFile(file){
+  const b=new Uint8Array(await file.arrayBuffer()), sig=[...b.subarray(0,4)].map(v=>v.toString(16).padStart(2,'0')).join('');
+  if(!b.length)throw Error('This file is empty.');
+  if(sig==='25504446')throw Error('PDF files lose their line breaks. In Canva choose PPTX, and in Google Docs choose Microsoft Word (.docx).');
+  if(sig==='d0cf11e0')throw Error('This is an older or password-protected Office file. Save it in Word as .docx without a password, then import it.');
+  if(sig==='504b0304'){
+    const z=unzip(b);
+    if(z.names.some(n=>/^word\/document\d*\.xml$/.test(n)))return autoSeg(readHTML(await docxHTML(z)));
+    if(z.has('ppt/presentation.xml'))return readHTML(await pptxHTML(z));
+    throw Error('This file type is not supported. Use .docx, .pptx or .txt.');
+  }
+  if(!/\.(txt|md|html?)$/i.test(file.name))throw Error('This file type is not supported. Use .docx, .pptx or .txt.');
+  let t; try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('gb18030').decode(b)}
+  if(!/\.html?$/i.test(file.name))return autoSeg(readText(t));
+  return readExport(t)||autoSeg(readHTML(t));
+}
+
+/* ---------- exported scripts: a readable page that restores the script exactly ---------- */
+const TAGS=/^(DIV|P|BR|SPAN|FONT|B|STRONG|I|EM|U|S|STRIKE|SUB|SUP|TABLE|TBODY|THEAD|TFOOT|TR|TD|TH|H[1-6]|UL|OL|LI|BLOCKQUOTE)$/, PROPS=/^(color|background-color|width|line-height|letter-spacing|vertical-align|white-space.*|(font|text|margin|padding)-.+)$/;
+function exportHTML(){
+  const info={v:1,name:cur().name,at:sel,settings:S,exported:new Date().toISOString()};
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>${esc(cur().name||'Untitled')}</title>
+<meta name="teleprompter-script" content="${esc(JSON.stringify(info))}">
+<style>body{font:18px/1.5 Arial,"PingFang SC","Microsoft YaHei",sans-serif;max-width:900px;margin:40px auto;padding:0 20px}#script{white-space:pre-wrap;tab-size:4}#script>.seg:not(:first-child){border-top:2px solid #9aa5ae;padding-top:.7em;margin-top:1em!important}.seg[data-cut]{text-decoration:line-through;opacity:.55}table{width:100%;border-collapse:collapse}td{border:1px solid #888;padding:.3em .45em;vertical-align:top}</style>
+</head><body><div id="script">${ed.innerHTML}</div></body></html>
+`;
+}
+// Returns null for any other page. The lines are copied as they are, but only known tags, classes and styles get through.
+function readExport(t){
+  const doc=new DOMParser().parseFromString(t,'text/html'), m=doc.querySelector('meta[name=teleprompter-script]'), box=doc.getElementById('script');
+  if(!m||!box)return null;
+  const copy=(from,to)=>{for(const n of from.childNodes){
+    if(n.nodeType===3){to.append(n.data);continue}
+    if(n.nodeType!==1||/^(script|style|template|svg|math|iframe|object)$/i.test(n.tagName))continue;
+    if(!TAGS.test(n.tagName)){copy(n,to);continue}
+    const e=document.createElement(n.tagName);
+    if(n.classList.contains('seg'))e.className='seg';
+    if(n.dataset.cut!==undefined)e.dataset.cut='';
+    for(const a of ['colspan','rowspan','start','value'])if(/^\d+$/.test(n.getAttribute(a)||''))e.setAttribute(a,n.getAttribute(a));
+    for(const p of n.style)if(PROPS.test(p))e.style.setProperty(p,n.style.getPropertyValue(p),n.style.getPropertyPriority(p));
+    copy(n,e); to.append(e);
+  }};
+  const f=document.createDocumentFragment(); copy(box,f);
+  let i; try{i=JSON.parse(m.content)}catch{} i=i||{};
+  f.info={name:typeof i.name==='string'?i.name.slice(0,80):'',at:Number.isInteger(i.at)&&i.at>0?i.at:0,settings:{}};
+  for(const k in DEF){
+    const v=i.settings?.[k], c=$(k); if(typeof v!==typeof DEF[k])continue;
+    if(typeof v==='number'){if(Number.isFinite(v))f.info.settings[k]=clamp(v,+c.min,+c.max)}
+    else if(typeof v==='boolean'||[...c.options].some(o=>o.value===v))f.info.settings[k]=v;
+  }
+  return f;
+}
+
+/* ---------- editor ---------- */
+const BLOCK=/^(DIV|P|TABLE|H[1-6]|UL|OL|BLOCKQUOTE)$/;
+function tidy(){
+  let w=null;
+  for(const n of [...ed.childNodes]){
+    if(n.nodeType===1&&BLOCK.test(n.tagName)){w=null;continue}
+    if(!w){w=document.createElement('div');n.before(w)} w.append(n);
+  }
+  if(!ed.firstChild)ed.append(blank());
+}
+const caretRange=()=>{const s=getSelection();return s.rangeCount&&ed.contains(s.anchorNode)?s.getRangeAt(0):null};
+function caretAt(node,off){const r=document.createRange();r.setStart(node,off);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+function insert(frag){
+  if(!frag.childNodes.length)return;
+  commit();
+  if(!caretRange()){ed.focus();if(!caretRange())caretAt(ed,ed.childNodes.length)}
+  if(!caretRange().collapsed)document.execCommand('delete');
+  const last=frag.lastChild;
+  if(!ed.textContent.trim()&&!ed.querySelector('table')&&ed.children.length<2){ed.replaceChildren(frag)}
+  else{
+    let r=caretRange()||document.createRange();
+    const mark=document.createTextNode(''); if(!ed.contains(r.startContainer)){r.selectNodeContents(ed);r.collapse(false)}
+    r.insertNode(mark); tidy();
+    let line=mark.parentNode; while(line.parentNode!==ed&&line.parentNode.tagName!=='TD')line=line.parentNode;
+    if(line.tagName==='TD'){const d=document.createElement('div');d.append(...line.childNodes);line.append(d);line=d}
+    if(frag.childNodes.length===1&&last.tagName==='DIV'){
+      const end=document.createTextNode(''); mark.before(...last.childNodes,end); mark.remove();
+      if(line.textContent)line.querySelectorAll('br').forEach(b=>b.remove());
+      caretAt(end,0); changed(true); return;
+    }
+    const tr=document.createRange(); tr.setStartAfter(mark); tr.setEnd(line,line.childNodes.length);
+    const tail=line.cloneNode(false); tail.removeAttribute('class'); delete tail.dataset.cut; tail.append(tr.extractContents()); mark.remove();
+    if(tail.textContent)line.after(tail);
+    line.after(frag);
+    if(!line.textContent)line.remove();
+  }
+  const e=last.tagName==='TABLE'?last.rows[last.rows.length-1].lastChild:last;
+  caretAt(e,e.childNodes.length);
+  last.scrollIntoView({block:'nearest'});
+  changed(true);
+}
+function take(dt){
+  const h=dt.getData('text/html'), t=dt.getData('text/plain');
+  let f=null;
+  if(h){try{f=readHTML(h)}catch(e){console.warn('Formatted paste failed, using plain text',e)}}
+  if(!f||!f.textContent.trim()&&t.trim())f=readText(t);
+  f.querySelectorAll('table .seg').forEach(e=>e.classList.remove('seg'));
+  insert(f.childNodes.length>1?autoSeg(f):f);
+}
+ed.addEventListener('paste',e=>{e.preventDefault();take(e.clipboardData)});
+ed.addEventListener('drop',e=>{
+  e.preventDefault();
+  const p=document.caretPositionFromPoint?.(e.clientX,e.clientY), r=p?null:document.caretRangeFromPoint?.(e.clientX,e.clientY);
+  if(p)caretAt(p.offsetNode,p.offset);else if(r)caretAt(r.startContainer,r.startOffset);
+  take(e.dataTransfer);
+});
+
+// Undo history covers typing, pasting and formatting.
+let hist=[],at=-1,timer=0;
+const pathOf=()=>{const r=caretRange();if(!r)return null;const p=[r.startOffset];let n=r.startContainer;while(n!==ed){p.unshift([...n.parentNode.childNodes].indexOf(n));n=n.parentNode}return p};
+function commit(){clearTimeout(timer);const h=ed.innerHTML;if(hist[at]?.h===h){hist[at].p=pathOf();return}hist=hist.slice(0,at+1);hist.push({h,p:pathOf()});if(hist.length>100)hist.shift();at=hist.length-1}
+function step(d){
+  commit(); if(!hist[at+d])return; at+=d; ed.innerHTML=hist[at].h;
+  const p=hist[at].p; if(p){let n=ed;for(const i of p.slice(0,-1))n=n.childNodes[i]||n;try{ed.focus();caretAt(n,Math.min(p.at(-1),n.nodeType===3?n.length:n.childNodes.length))}catch{}}
+  changed();
+}
+function changed(now){if(now)commit();else{clearTimeout(timer);timer=setTimeout(commit,400)}save();refresh()}
+ed.addEventListener('input',e=>{
+  if(!ed.firstChild){ed.append(blank());caretAt(ed.firstChild,0)}
+  if(e.inputType==='insertParagraph'){ // the browser copies the heading marker to the new line: keep it on one line only
+    for(const n of ed.querySelectorAll(':scope>.seg+.seg')){const p=n.previousElementSibling,x=p.textContent.trim()?n:p;if(caretRange()&&n.contains(caretRange().startContainer)){if(x===p&&p.dataset.cut!==undefined)n.dataset.cut='';x.classList.remove('seg');delete x.dataset.cut;x.removeAttribute('class')}}
+  }
+  changed();
+});
+ed.addEventListener('beforeinput',e=>{if(e.inputType==='historyUndo'||e.inputType==='historyRedo'){e.preventDefault();step(e.inputType==='historyUndo'?-1:1)}});
+ed.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey)return; const k=e.key.toLowerCase();
+  if(k==='z'||k==='y'){e.preventDefault();step(k==='y'||e.shiftKey?1:-1)}
+});
+$('tools').addEventListener('mousedown',e=>e.preventDefault());
+$('tools').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.a==='seg'){toggleSeg();return}
+  if(b.dataset.a){step(b.dataset.a==='undo'?-1:1);return}
+  ed.focus(); commit(); document.execCommand('styleWithCSS',false,true); document.execCommand(b.dataset.c,false,b.dataset.v||null); changed(true); marks();
+});
+const marks=()=>{if(caretRange())for(const c of ['bold','italic','underline'])document.querySelector(`[data-c=${c}]`).setAttribute('aria-pressed',document.queryCommandState(c))};
+document.addEventListener('selectionchange',marks);
+try{document.execCommand('defaultParagraphSeparator',false,'div')}catch{}
+
+
+/* ---------- segments: each line marked .seg starts a new program item ---------- */
+let segs=[], sel=0;
+const CJK=/[぀-ヿ㐀-鿿가-힯]/g;
+function count(t){const c=(t.match(CJK)||[]).length,w=(t.replace(CJK,' ').match(/[\p{L}\p{N}][\p{L}\p{N}'’.-]*/gu)||[]).length;return {n:c+w,sec:(w/130+c/240)*60}}
+const textOf=e=>e.tagName==='TABLE'?[...e.querySelectorAll('td')].map(c=>c.textContent).join(' '):e.textContent;
+// The number in a heading: 节目 12, 节目１２, 节目十二, 第十二个节目 or Act 12. 0 when there is none.
+const NUM=new RegExp(`(?:[节節]\\s*目\\s*[第#]?|\\b(?:program|act|item|segment|performance|scene|part))\\s*#?\\s*(?![一]\\s*[览覽])(${N})|第\\s*(${N})\\s*[个個]?\\s*(?:[节節]目|幕|部分|[环環][节節])`,'i');
+function numOf(title){
+  const m=title.match(NUM); if(!m)return 0;
+  const t=(m[1]||m[2]).replace(/[０-９]/g,c=>c.charCodeAt(0)-0xff10), d=t.match(/^\d+/); if(d)return +d[0];
+  if(!/[十百]/.test(t))return +[...t].map(c=>'零一二三四五六七八九'.indexOf(c)).join('');
+  let n=0,k=0; for(const c of t){const v='零一二三四五六七八九'.indexOf(c);if(c==='百'){n+=(k||1)*100;k=0}else if(c==='十'){n+=(k||1)*10;k=0}else if(v>=0)k=v}
+  return n+k;
+}
+function collect(){
+  let out=[];
+  for(const n of ed.children){if(!out.length||n.classList.contains('seg'))out.push([]);out.at(-1).push(n)}
+  if(out.length>1&&!out[0][0].classList.contains('seg')&&!out[0].some(e=>e.textContent.trim()))out.shift();
+  const seen=new Map();
+  return out.map((els,i)=>{
+    const lines=els.map(e=>textOf(e).trim()).filter(Boolean), title=(lines[0]||'Empty segment').replace(/\s+/g,' ').slice(0,90), body=lines.slice(1).join('\n').replace(/\s+/g,'');
+    const dup=body.length>30?seen.get(body):undefined;
+    if(body.length>30&&dup===undefined)seen.set(body,title);
+    return {els,title,num:numOf(title),cut:els[0].dataset.cut!==undefined,dup,blank:!lines.length,html:els.map(e=>e.outerHTML).join(''),...count(lines.join('\n'))};
+  });
+}
+const short=t=>{const s=t.replace(/\s*[｜|—–].*$/,'');return (s.length>=3?s:t).slice(0,24)};
+function rows(box,livePos){
+  const on=livePos??sel, isLive=livePos!==undefined;
+  box.innerHTML=segs.map((s,i)=>`<li class="${s.cut?'cut ':''}${i===on?'on':''}"><button data-go="${i}"${i===on?' aria-current="true"':''}><span>${esc(s.title)}</span><small>${s.cut?'Skipped':isLive&&done.has(i)?'Done':mmss(s.sec)}${!isLive&&s.dup?` · Same text as ${esc(short(s.dup))}`:''}</small></button>${isLive?`<button data-cut="${i}">${s.cut?'Include':'Skip'}</button>`:i===on?`<div><button data-cut="${i}">${s.cut?'Include':'Skip'}</button><button data-mv="${i}" data-d="-1"${i?'':' disabled'}>Move up</button><button data-mv="${i}" data-d="1"${i<segs.length-1?'':' disabled'}>Move down</button></div>`:''}</li>`).join('');
+}
+function head(g){const e=g.els.find(x=>x.textContent.trim())||g.els[0];if(!g.els[0].classList.contains('seg'))g.els[0].classList.add('seg');return g.els[0]||e}
+function setCut(i){
+  const h=head(segs[i]); if(segs[i].cut)delete h.dataset.cut;else h.dataset.cut='';
+  changed(true); segs=collect();
+}
+function redraw(){rows($('items'));$('p-n').textContent=segs.length>1?`${segs.length} segments${segs.some(s=>s.cut)?`, ${segs.filter(s=>s.cut).length} skipped`:''}`:'';$('start').textContent=sel>0?`Start from ${short(segs[sel].title)}`:'Start prompter'}
+function pickSeg(i,scroll){
+  sel=i; cur().at=i; touched=true; flushSave(); redraw(); draw($('pv').querySelector('.roll'),segs[i].html);
+  if(scroll)ed.scrollTop+=segs[i].els[0].getBoundingClientRect().top-ed.getBoundingClientRect().top-12;
+}
+$('items').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; const d=b.dataset, back=q=>$('items').querySelector(q)?.focus();
+  if(d.go){pickSeg(+d.go,true);back(`[data-go="${d.go}"]`)}
+  else if(d.cut){setCut(+d.cut);redraw();back(`[data-cut="${d.cut}"]`)}
+  else if(d.mv){
+    const i=+d.mv, j=i+ +d.d; if(!segs[j])return; commit(); head(segs[0]); head(segs[i]); head(segs[j]);
+    if(d.d>0)segs[j].els.at(-1).after(...segs[i].els);else segs[j].els[0].before(...segs[i].els);
+    changed(true); segs=collect(); pickSeg(j,true); $('items').querySelector(`[data-go="${j}"]`).scrollIntoView({block:'nearest'}); back(`[data-mv="${j}"][data-d="${d.d}"]:not(:disabled),[data-mv="${j}"]:not(:disabled)`);
+  }
+});
+function toggleSeg(){
+  const r=caretRange(); let n=r&&r.startContainer;
+  if(!n||n===ed){toast('Click the line where the new segment should start, then press this button.');return}
+  while(n.parentNode!==ed)n=n.parentNode;
+  if(n.nodeType!==1){tidy();n=n.parentNode===ed?n:n.parentNode}
+  if(n.classList.contains('seg')){n.classList.remove('seg');delete n.dataset.cut;if(!n.className)n.removeAttribute('class')}else n.classList.add('seg');
+  changed(true);
+}
+
+/* ---------- saved scripts ---------- */
+const SAMPLE=[
+  ['开场白 Opening','【Host A】　各位来宾，下午好！我是主持人 A。','【Host B】　Good afternoon, everyone. I am Host B.','【合】　欢迎来到春天音乐会！','【Host B】　Today we share four performances with you.','【Host A】　请大家把手机调成静音。【笑】'],
+  ['节目 1 ｜《茉莉花》— Performer 1','【Host B】　Our first song is a folk song that many of you know by heart.','【Host A】　旋律一响，大家就会跟着哼唱。','【Host B】　Please welcome our first performer!'],
+  ['节目 2 ｜ Piano solo — Performer 2','【Host A】　下一个节目是钢琴独奏。','【Host B】　Get ready for something bright and lively.','【Host A】　掌声有请！'],
+  ['中场休息 Intermission','【Host B】　We will take a fifteen-minute break.','【Host A】　茶点在大厅右侧，我们稍后见。'],
+  ['节目 3 ｜《月亮代表我的心》— Vocal duet','【Host B】　Welcome back! Did everyone get some tea?','【Host A】　下面这首歌，送给所有相爱的人。','【合】　掌声有请！'],
+  ['节目 4 ｜ Closing chorus — All performers','【Host A】　欢聚的时光总是很短。','【Host B】　Please stand and sing the last song with us.','【合】　谢谢大家，明年再见！']
+].map(([t,...l],i)=>`${i?'<div><br></div>':''}<div class="seg"><span style="color:#194588"><b>${t}</b></span></div><div><br></div>`+l.map(x=>`<div>${x.replace(/^【(.+?)】/,(m,n)=>`<span style="color:${{'Host A':'#4a50d1','Host B':'#e00000'}[n]||'#00a046'}"><b>${m}</b></span>`)}</div>`).join('')).join('');
+const KEY='prompter.scripts', dirty=new Set(), gone=new Map(); // scripts changed or deleted in this tab since the last save
+let db=store.get(KEY), touched=false, notice='';
+if(!db?.list?.length)db={id:'s2',list:[]};
+if(!db.v){ // first visit to the program-list version
+  const only=!db.list.length||db.list.length===1&&/^Sample: awards night$/.test(db.list[0].name);
+  if(only){db.list.push({id:'s2',name:'Sample: spring concert',html:SAMPLE});db.id='s2';dirty.add('s2')}
+  db.v=2;
+}
+const cur=()=>db.list.find(s=>s.id===db.id)||db.list[0];
+let saveT=0;
+function save(){
+  const s=cur(); s.html=ed.innerHTML; s.name=$('name').value; dirty.add(s.id); clearTimeout(saveT);
+  saveT=setTimeout(flushSave,250);
+}
+// Other tabs share the same storage, so a save merges with what is there and writes only what this tab changed.
+// `rev` is the time of a script's last saved edit. If it moved while this tab has edits too, both versions are kept.
+function flushSave(){
+  clearTimeout(saveT);
+  const now=store.get(KEY), theirs=now?.list, write=dirty.size||gone.size||touched, busy=!live.hidden;
+  if(!theirs&&!write)return;
+  const left=new Map(db.list.map(s=>[s.id,s])), mem=[], disk=[], old=[]; let swap=false, clash='';
+  const both=s=>{mem.push(s);disk.push(s)}, stamp=s=>{old.push([s,s.rev]);s.rev=Date.now()};
+  for(const t of theirs||[]){
+    const m=left.get(t.id), open=t.id===db.id; left.delete(t.id);
+    if(!m){if(!gone.has(t.id)||gone.get(t.id)!==t.rev)both(t)}
+    else if(dirty.has(t.id)){
+      if(t.rev!==m.rev&&t.html!==m.html){clash=`${t.name||'Untitled'} (other tab)`;both({...t,id:t.id+'-'+Date.now(),name:clash})}
+      stamp(m); both(m);
+    }
+    else if(t.rev===m.rev)both(open?m:Object.assign(m,t));
+    else if(open&&busy){mem.push(m);disk.push(t)} // never change the text under the hosts: picked up on leaving
+    else{swap||=open;both(Object.assign(m,t))}
+  }
+  db.list.forEach((s,i)=>{
+    if(!left.has(s.id))return;
+    if(!theirs||dirty.has(s.id)){stamp(s);mem.splice(i,0,s);disk.splice(i,0,s)}
+    else if(s.id===db.id&&busy)mem.splice(i,0,s); // deleted in another tab, otherwise
+  });
+  if(!mem.length)return;
+  if(!mem.some(s=>s.id===db.id)){db.id=mem[0].id;swap=true}
+  if(write){
+    const ok=store.set(KEY,{...now,v:2,id:db.id,list:disk});
+    $('saved').textContent=ok?'Saved in this browser.':'This browser is not saving scripts. Keep your original copy.';
+    if(!ok){for(const [s,v] of old)s.rev=v;return}
+    dirty.clear(); gone.clear(); touched=false;
+  }
+  db.list=mem; list();
+  if(clash)notice=`This script was also edited in another tab. That version is saved as “${clash}”.`;
+  if(swap)load(db.id);
+  if(notice&&!busy){toast(notice);notice=''}
+}
+addEventListener('storage',e=>{if(e.key===KEY)flushSave()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)flushSave()});
+addEventListener('pagehide',flushSave);
+function list(){$('pick').replaceChildren(...db.list.map(s=>{const o=new Option(s.name||'Untitled',s.id);o.selected=s.id===db.id;return o}))}
+function load(id){touched=true;db.id=id;const s=cur();db.id=s.id;sel=s.at||0;ed.innerHTML=s.html;tidy();ed.scrollTop=0;$('items').scrollTop=0;$('name').value=s.name;hist=[];at=-1;commit();list();flushSave();refresh(true)}
+$('pick').onchange=e=>load(e.target.value);
+$('name').oninput=()=>{save();list()};
+const addScript=(name,html,at=0)=>{const id='s'+Date.now();db.list.push({id,name,html,at});dirty.add(id);load(id)};
+$('new').onclick=()=>{addScript('Untitled script','');ed.focus()};
+$('del').onclick=()=>{
+  flushSave(); const i=db.list.indexOf(cur()), s=db.list.splice(i,1)[0]; gone.set(s.id,s.rev); dirty.delete(s.id);
+  if(!db.list.length){const id='s'+Date.now();db.list.push({id,name:'Untitled script',html:''});dirty.add(id)}
+  load(db.list[Math.max(0,i-1)].id);
+  toast(`Deleted “${s.name||'Untitled'}”.`,()=>{gone.delete(s.id);dirty.add(s.id);db.list.splice(i,0,s);load(s.id)});
+};
+let toastT=0;
+function toast(m,undo){const t=$('toast');t.firstChild.textContent=m;t.hidden=false;t.lastChild.hidden=!undo;t.lastChild.onclick=()=>{t.hidden=true;undo()};clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,8000)}
+
+/* ---------- import window ---------- */
+const dlg=$('imp');
+$('import').onclick=()=>{$('i-msg').textContent='';$('i-file').value='';$('i-rep').checked=false;$('i-cur').textContent=cur().name||'Untitled';dlg.showModal()};
+$('i-close').onclick=()=>dlg.close();
+async function importFile(file){
+  if(!file)return; $('i-msg').textContent=`Reading ${file.name}…`;
+  try{
+    const f=await readFile(file); if(!f.textContent.trim())throw Error('No text was found in this file.');
+    const info=f.info, was={set:{...S},id:cur().id,name:cur().name,sel,html:ed.innerHTML}, useSet=o=>{Object.assign(S,o);store.set('prompter.settings',S);paint()};
+    if(info)useSet(info.settings);
+    if($('i-rep').checked){
+      const key=s=>s.title.replace(/\s+/g,''), cuts=new Set(segs.filter(s=>s.cut).map(key));
+      commit(); ed.replaceChildren(f); tidy(); segs=collect();
+      const rename=(n,i)=>{$('name').value=n;sel=cur().at=i;save();list()};
+      if(info)rename(info.name||was.name,info.at); // an exported script carries its own skipped segments
+      else for(const s of segs)if(cuts.has(key(s)))head(s).dataset.cut='';
+      changed(true); refresh(true); dlg.close(); toast(`Replaced the script with ${file.name}.`,()=>{
+        if(!db.list.some(s=>s.id===was.id))return; if(db.id!==was.id)load(was.id);
+        commit(); ed.innerHTML=was.html; if(info)useSet(was.set); rename(info?was.name:cur().name,was.sel); changed(true); refresh(true);
+      });
+    }else{
+      const d=document.createElement('div'); d.append(f); addScript(info?.name||file.name.replace(/\.[^.]+$/,'').slice(0,80),d.innerHTML,info?.at); dlg.close();
+      toast(`Imported ${segs.length===1?'1 segment':segs.length+' segments'} from ${file.name}.`);
+    }
+  }catch(e){console.warn(e);$('i-msg').textContent=/^[A-Z].*\.$/.test(e.message)?e.message:'This file could not be read. Download it again as .docx or .pptx and retry.'}
+  $('i-file').value='';
+}
+$('i-file').onchange=e=>importFile(e.target.files[0]);
+dlg.addEventListener('dragover',e=>e.preventDefault());
+dlg.addEventListener('drop',e=>{e.preventDefault();importFile(e.dataTransfer.files[0])});
+
+/* ---------- settings and drawing ---------- */
+const DEF={size:58,speed:5,margin:8,lh:1.4,theme:'wb',font:'sans',mx:false,my:false,guide:true,cd:true,auto:false};
+const S={...DEF,...store.get('prompter.settings')};
+const THEME={wb:['#000000','#ffffff'],yb:['#000000','#ffe34d'],bw:['#ffffff','#000000']};
+const lum=c=>{const [r,g,b]=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const un=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+// Dark navy on paper would vanish on black, so shift a color only as far as it needs to be readable.
+function readable(c,bg){const to=lum(bg)<.2?255:0;for(let k=0;k<=1;k+=.05){const t=c.map(v=>v+(to-v)*k);if(ratio(t,bg)>=5.5)return hex(t)}return to?'#ffffff':'#000000'}
+function draw(roll,html){
+  roll.innerHTML=html;
+  const bg=un(THEME[S.theme][0]);
+  const all=[...roll.querySelectorAll('[style]')].map(e=>({e,c:rgb(e.style.color),b:rgb(e.style.backgroundColor)}));
+  const bgs=new Map(all.filter(x=>x.b).map(x=>[x.e,x.b]));
+  for(const {e,c,b} of all){
+    let p=e,on=null; while(p&&p!==roll&&!(on=bgs.get(p)))p=p.parentNode;
+    if(c){if(!on||ratio(c,on)<4.5)e.style.color=readable(c,on||bg)}
+    else if(b)e.style.color=lum(b)>.2?'#000000':'#ffffff';
+  }
+}
+function paint(){
+  const [b,f]=THEME[S.theme];
+  for(const [scr,w] of [[$('pv').firstChild,'1280px'],[view,'100vw']]){
+    const s=scr.style; s.setProperty('--pb',b);s.setProperty('--pf',f);s.setProperty('--ps',S.size+'px');s.setProperty('--pl',S.lh);s.setProperty('--pm',`max(34px,calc(${w}*${S.margin/100}))`);
+    s.setProperty('--pfont',S.font==='serif'?'Georgia,"Times New Roman","Songti SC",SimSun,serif':'Arial,"Segoe UI",Helvetica,"PingFang SC","Microsoft YaHei",sans-serif');
+    scr.querySelector('.mark').hidden=!S.guide;
+  }
+  live.style.setProperty('--pb',b);
+  const flip=`scale(${S.mx?-1:1},${S.my?-1:1})`;
+  view.style.transform=flip;
+  const pv=$('pv'); pv.firstChild.style.transform=`scale(${pv.clientWidth/1280}) translate(${S.mx?1280:0}px,${S.my?720:0}px) ${flip}`;
+  pv.querySelector('.roll').style.transform=`translateY(${252-S.size*S.lh/2}px)`;
+  for(const k in DEF){const i=$(k);if(i.type==='checkbox')i.checked=S[k];else i.value=S[k]}
+  $('o-size').value=S.size+' px';$('o-speed').value=$('b-speed').value=S.speed;$('o-margin').value=S.margin+'%';$('o-lh').value=(+S.lh).toFixed(1);$('b-size').value=S.size;
+  $('bm').setAttribute('aria-pressed',S.mx);
+}
+function put(k,v){
+  tick(); const keep=!live.hidden&&anchor(); S[k]=v; store.set('prompter.settings',S); paint();
+  if(k==='theme')draw($('pv').querySelector('.roll'),segs[sel]?.html||'');
+  if(keep){restore(keep);show()}
+}
+$('set').addEventListener('input',e=>{const t=e.target;put(t.id,t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value)});
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let refT=0;
+function refresh(now){
+  clearTimeout(refT);
+  const run=()=>{
+    segs=collect(); sel=clamp(sel,0,segs.length-1); redraw();
+    draw($('pv').querySelector('.roll'),segs[sel].html);
+    const use=segs.filter(s=>!s.cut);
+    $('stat').textContent=`${use.reduce((a,s)=>a+s.n,0)} words, about ${mmss(use.reduce((a,s)=>a+s.sec,0))} read aloud.`;
+  };
+  if(now)run();else refT=setTimeout(run,150);
+}
+
+/* ---------- live prompter ---------- */
+const roll=live.querySelector('.roll'), view=live.firstElementChild, prog=$('prog');
+let y=0,max=0,playing=false,moving=false,prev=0,spent=0,raf=0,idleT=0,cdT=0,lock=null,stops=[],shown='',label='',pos=0,typed='',typeT=0;
+const done=new Set();
+const pxps=()=>S.speed*S.size*.08;
+const nextSeg=()=>segs.findIndex((s,i)=>i>pos&&!s.cut&&!s.blank), prevSeg=()=>segs.findLastIndex((s,i)=>i<pos&&!s.cut&&!s.blank);
+function measure(){
+  max=roll.offsetHeight; const kids=[...roll.children], has=e=>e&&e.textContent.trim();
+  stops=[];
+  kids.forEach((k,i)=>{
+    if(k.tagName==='TABLE'){for(const r of k.rows)stops.push(k.offsetTop+r.offsetTop);return}
+    if(has(k)&&(!i||!has(kids[i-1])||kids[i-1].tagName==='TABLE'||parseFloat(k.style.marginTop)>0||/^【/.test(k.textContent.trim())))stops.push(k.offsetTop);
+  });
+  if(stops.length<2)stops=kids.filter(has).map(k=>k.offsetTop);
+}
+function anchor(){const k=[...roll.children];let i=k.findLastIndex(e=>e.offsetTop<=y);if(i<0)i=0;return k[i]?{i,f:(y-k[i].offsetTop)/(k[i].offsetHeight||1)}:{i:0,f:0}}
+function restore(a){measure();const e=roll.children[a.i];if(e)y=clamp(e.offsetTop+a.f*e.offsetHeight,0,max)}
+const ended=()=>max>0&&y>=max-.5;
+function show(){
+  roll.style.transform=`translate3d(0,${view.clientHeight*.35-S.size*S.lh/2-y}px,0)`;
+  const t=`${mmss(spent)} elapsed, ${mmss((max-y)/pxps())} left`; if(t!==shown)$('time').value=shown=t;
+  const l=playing?'Pause':ended()&&nextSeg()>=0?'Go to next':'Play'; if(l!==label)$('play').textContent=label=l;
+}
+function tick(){if(!moving)return;const t=performance.now(),d=Math.min(.1,(t-prev)/1000);prev=t;spent+=d;y=Math.min(max,y+pxps()*d)}
+function frame(){
+  cancelAnimationFrame(raf); if(!moving)return;
+  tick();
+  if(y>=max){
+    y=max; done.add(pos); const n=nextSeg();
+    if(S.auto&&n>=0){goSeg(n);play(true,true);return}
+    play(false); show(); return;
+  }
+  show(); raf=requestAnimationFrame(frame);
+}
+function play(on,now){
+  tick(); moving=false; playing=on; cancelAnimationFrame(raf); clearInterval(cdT); $('count').hidden=true; wake();
+  if(on){
+    dark(false); openProg(false);
+    if(ended()){y=0;spent=0}
+    const run=()=>{prev=performance.now();moving=true;raf=requestAnimationFrame(frame)};
+    if(S.cd&&y===0&&!now){let n=3;const c=$('count');c.textContent=n;c.hidden=false;cdT=setInterval(()=>{if(--n)c.textContent=n;else{clearInterval(cdT);c.hidden=true;run()}},1000)}
+    else run();
+  }
+  show();
+}
+// Main button and Space: play, pause, or bring up the next segment once this one is finished.
+function main(){const n=nextSeg();if(!playing&&ended()&&n>=0)goSeg(n);else play(!playing)}
+function goSeg(i){
+  if(!segs[i])return; if(i!==pos&&ended())done.add(pos);
+  pos=sel=i; cur().at=i; touched=true; flushSave(); play(false);
+  draw(roll,segs[i].html); y=0; spent=0; measure(); info(); show();
+}
+function info(){
+  const n=nextSeg(), p=prevSeg();
+  $('now').textContent=`${pos+1} of ${segs.length}: ${segs[pos].title}${segs[pos].cut?' (skipped)':''}`;
+  $('nxt').textContent=n<0?'This is the last segment':`Next: ${segs[n].title}`;
+  $('b-next').disabled=n<0; $('b-prev').disabled=p<0; if(!prog.hidden)rows($('p-items'),pos);
+}
+function hop(d){const i=d>0?nextSeg():prevSeg();if(i>=0)goSeg(i)}
+function openProg(on){
+  prog.hidden=!on; $('b-list').setAttribute('aria-expanded',on);
+  if(on){if(playing)play(false);rows($('p-items'),pos);const b=$('p-items').querySelector('[aria-current]');b.scrollIntoView({block:'center'});b.focus()}
+}
+prog.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; const d=b.dataset;
+  if(d.go){goSeg(+d.go);openProg(false);live.focus()}
+  else if(d.cut){setCut(+d.cut);info();show();prog.querySelector(`[data-cut="${d.cut}"]`).focus()}
+  else{openProg(false);live.focus()}
+});
+function dark(on){live.classList.toggle('dark',on);$('b-dark').setAttribute('aria-pressed',on);wake()}
+// The TV mirrors this screen, so the controls hide whenever the hosts are reading or the screen is black.
+function wake(){live.classList.remove('idle');clearTimeout(idleT);if(playing||live.classList.contains('dark'))idleT=setTimeout(()=>live.classList.add('idle'),2500)}
+function move(v){prev=performance.now();y=clamp(v,0,max);show()}
+function jump(d){
+  tick();
+  if(d>0&&ended()&&!playing){hop(1);return}
+  const s=d>0?stops.find(v=>v>y+4):stops.findLast(v=>v<y-(playing?S.size:4));move(s??(d>0?max:0));
+}
+// Type a program number, then Enter, to go straight to it. Position counts only when no heading has a number.
+const byNum=n=>{const i=segs.findIndex(s=>s.num===n);return i>=0?i:segs[n-1]&&!segs.some(s=>s.num)?n-1:-1};
+function type(d){
+  clearTimeout(typeT); typed=d===null?'':(typed+d).slice(-3); const b=$('num'); b.hidden=!typed; if(!typed)return;
+  const i=byNum(+typed); b.textContent=i<0?`${typed}: not in this script`:`${typed}: ${segs[i].title}. Press Enter to go.`; typeT=setTimeout(()=>type(null),5000);
+}
+const speed=d=>put('speed',clamp(S.speed+d,.5,20)), size=d=>put('size',clamp(S.size+d,24,160)), top0=()=>{play(false);spent=0;move(0)};
+async function screenLock(on){try{if(on)lock=await navigator.wakeLock?.request('screen');else{await lock?.release();lock=null}}catch{}}
+const inFs=()=>document.fullscreenElement;
+async function full(on){try{if(on)await document.documentElement.requestFullscreen();else if(inFs())await document.exitFullscreen()}catch{toast(`Full screen is blocked here. Press ${/Mac/.test(navigator.platform)?'Control + Command + F':'F11'} instead.`)}}
+function enter(){
+  commit(); refresh(true); flushSave();
+  if(segs.every(s=>s.blank)){toast('Add or import a script first.');return}
+  live.hidden=false; document.body.style.overflow='hidden'; $('toast').hidden=true; done.clear(); y=max=0; dark(false); openProg(false); type(null); paint();
+  goSeg(segs[sel].cut&&sel===0||segs[sel].blank?Math.max(0,segs.findIndex(s=>!s.cut&&!s.blank)):sel); live.focus(); full(true); screenLock(true);
+}
+function leave(){play(false);live.hidden=true;prog.hidden=true;document.body.style.overflow='';if(inFs())full(false);screenLock(false);flushSave();refresh(true);$('start').focus()}
+$('start').onclick=enter; $('exit').onclick=leave; $('play').onclick=main; $('top').onclick=top0;
+$('b-next').onclick=()=>hop(1); $('b-prev').onclick=()=>hop(-1); $('b-list').onclick=()=>openProg(prog.hidden); $('b-dark').onclick=()=>{play(false);dark(!live.classList.contains('dark'))};
+$('sl').onclick=()=>speed(-.5); $('fa').onclick=()=>speed(.5); $('sm').onclick=()=>size(-4); $('lg').onclick=()=>size(4);
+$('bm').onclick=()=>put('mx',!S.mx); $('fs').onclick=()=>full(!inFs());
+$('bar').addEventListener('click',e=>{if(e.detail&&!live.hidden&&prog.hidden)live.focus()});
+document.addEventListener('fullscreenchange',()=>$('fs').setAttribute('aria-pressed',!!inFs()));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!live.hidden)screenLock(true)});
+document.addEventListener('keydown',e=>{
+  if(live.hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^\d$/.test(e.key)){e.preventDefault();type(e.key);return}
+  if(typed&&e.key==='Enter'){e.preventDefault();const i=byNum(+typed);type(null);if(i>=0){openProg(false);goSeg(i);live.focus()}return}
+  if(typed&&e.key==='Escape'){type(null);return}
+  if(!prog.hidden&&/^(Escape|l|L)$/.test(e.key)){e.preventDefault();openProg(false);live.focus();return}
+  if((e.key===' '||e.key==='Enter')&&e.target.closest('button'))return;
+  const K={' ':main,ArrowUp:()=>speed(.5),ArrowDown:()=>speed(-.5),ArrowLeft:()=>jump(-1),ArrowRight:()=>jump(1),PageUp:()=>hop(-1),PageDown:()=>hop(1),p:()=>hop(-1),n:()=>hop(1),l:()=>openProg(true),b:()=>$('b-dark').onclick(),'+':()=>size(4),'=':()=>size(4),'-':()=>size(-4),m:()=>put('mx',!S.mx),f:()=>full(!inFs()),r:top0,Home:top0,End:()=>move(max),Escape:leave};
+  const a=K[e.key.length===1?e.key.toLowerCase():e.key]; if(!a)return; e.preventDefault(); if(e.repeat&&!/^(Arrow|[-+=])/.test(e.key))return; a();
+});
+live.addEventListener('wheel',e=>{if(e.target.closest('#prog'))return;e.preventDefault();tick();move(y+(e.deltaMode?e.deltaY*40:e.deltaY)*(S.my?-1:1))},{passive:false});
+let drag=null;
+view.addEventListener('pointerdown',e=>{drag={p:e.clientY,y};view.setPointerCapture(e.pointerId)});
+view.addEventListener('pointermove',e=>{if(drag){const d=e.clientY-drag.p;drag.p=e.clientY;tick();move(y-d*(S.my?-1:1))}});
+for(const n of ['pointerup','pointercancel'])view.addEventListener(n,()=>drag=null);
+live.addEventListener('pointermove',wake); live.addEventListener('pointerdown',wake);
+let lastW=innerWidth;
+const sizer=new ResizeObserver(()=>{paint();if(!live.hidden){const a=innerWidth===lastW?anchor():{i:0,f:0,r:max?y/max:0};measure();if(innerWidth!==lastW)y=clamp(a.r*max,0,max);else restore(a);lastW=innerWidth;show()}});
+// Opened as a file, the browser saves the export itself. The published page has to ask claude.ai to save it.
+const fileSaver={async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/html'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
+(LOCAL?Promise.resolve(fileSaver):Promise.resolve(window.claude?.use?.('downloads'))).then(dl=>{
+  if(!dl)return; $('export').hidden=false;
+  $('export').onclick=async()=>{
+    commit(); refresh(true); flushSave();
+    const d=new Date(), p=n=>String(n).padStart(2,'0'), name=(cur().name||'Untitled').replace(/[\s\\/:*?"<>|\x00-\x1f]+/g,' ').replace(/^[. ]+/,'').trim()||'Script';
+    const filename=`${name} ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}.html`;
+    try{await dl.save({filename,data:exportHTML()});toast(`Exported ${filename}. Use “Import script” to bring it back.`)}catch(e){console.warn(e);toast('The script was not exported.')}
+  };
+}).catch(()=>{});
+
+sizer.observe($('pv')); sizer.observe(live); load(db.id); paint();
+}
+</script>
+</body>
+</html>
